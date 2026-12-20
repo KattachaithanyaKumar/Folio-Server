@@ -1,21 +1,31 @@
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
-import {connect} from "./utils/db.js";
+import sequelize, { connect } from "./utils/db.js";
+
+import authRoutes from "./routes/AuthRoute.js";
+
+dotenv.config();
 
 const PORT = process.env.PORT || 3000;
 
 const app = express();
-dotenv.config();
 
 app.use(express.json());
 app.use(cors());
 
+
+// routes
+app.use("/api/auth", authRoutes);
+
 app.get("/", (req, res) => {
-    console.log("Hello World")
+    res.json({ message: "Hello World" });
 })
 
 app.listen(PORT, () => {
     console.log("Server running on http://localhost:" + PORT);
-    connect().then(() => console.log("Database Connected!"));
+    connect()
+        .then(() => sequelize.sync())
+        .then(() => console.log("Database Connected!"))
+        .catch((err) => console.error("Database sync failed:", err));
 })
